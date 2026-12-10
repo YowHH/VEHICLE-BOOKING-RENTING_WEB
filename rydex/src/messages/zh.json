@@ -1,0 +1,26 @@
+{
+  "Nav": {
+    "home": "首页",
+    "bookings": "我的预订",
+    "about": "关于我们",
+    "contact": "联系我们",
+    "login": "登录",
+    "becomePartner": "成为合伙人",
+    "partnerDashboard": "司机工作台",
+    "adminDashboard": "管理后台",
+    "logout": "退出登录"
+  },
+  "Hero": {
+    "title": "预订任何车辆",
+    "subtitle": "从日常出行到重型运输，一站式全搞定。",
+    "bookNow": "立即预订"
+  },
+  "Onboarding": {
+    "title": "合伙人入驻",
+    "subtitle": "完成所有步骤以激活您的账号",
+    "vehicle": "车辆信息",
+    "documents": "证件上传",
+    "bank": "银行信息",
+    "review": "审核"
+  }
+}

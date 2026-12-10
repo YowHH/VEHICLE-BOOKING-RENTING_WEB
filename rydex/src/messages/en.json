@@ -1,0 +1,70 @@
+{
+  "Nav": {
+    "home": "Home",
+    "bookings": "Bookings",
+    "about": "About Us",
+    "contact": "Contact",
+    "login": "Login",
+    "becomePartner": "Become a Partner",
+    "partnerDashboard": "Partner Dashboard",
+    "adminDashboard": "Admin Dashboard",
+    "logout": "Log Out"
+  },
+  "Hero": {
+    "title": "Book Any Vehicle",
+    "subtitle": "From daily rides to heavy transport - all in one platform.",
+    "bookNow": "Book Now"
+  },
+  "Onboarding": {
+    "title": "Partner Onboarding",
+    "subtitle": "Complete all steps to activate your account",
+    "vehicle": "Vehicle",
+    "documents": "Documents",
+    "bank": "Bank",
+    "review": "Review"
+  },
+  "AdminDashboard": {
+    "title": "Admin Dashboard",
+    "logout": "Logout",
+    "kpi": {
+      "total": "Total Partners",
+      "approved": "Approved Partners",
+      "pending": "Pending Partners",
+      "rejected": "Rejected Partners"
+    },
+    "tabs": {
+      "partner": "Pending Partner Reviews",
+      "kyc": "Pending Video KYC",
+      "vehicle": "Partner Vehicle Reviews"
+    }
+  },
+  "ContentList": {
+    "empty": "All caught up!",
+    "emptyDesc": "No pending items right now.",
+    "review": "Review",
+    "items": "{count} items"
+  },
+  "Auth": {
+    "brandSubtitle": "Premium Vehicle Booking",
+    "googleLogin": "Continue with Google",
+    "or": "OR",
+    "welcomeBack": "Welcome Back",
+    "emailPlaceholder": "Email",
+    "passwordPlaceholder": "Password",
+    "login": "Login",
+    "noAccount": "Don't have an account?",
+    "signUp": "Sign Up",
+    "createAccount": "Create Account",
+    "namePlaceholder": "Name",
+    "sendOtp": "Send Otp",
+    "hasAccount": "Already have an account?",
+    "verifyEmail": "Verify Email",
+    "verifyOtp": "Verify OTP and Create Account",
+    "errorGeneric": "Something went wrong",
+    "errorLogin": "Failed to login"
+  },
+  "Footer": {
+    "description": "Book any vehicle - from bike to trucks. Trusted owners. Transparent pricing.",
+    "allRightsReserved": "All rights reserved."
+  }
+}
