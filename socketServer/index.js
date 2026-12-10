@@ -3,6 +3,7 @@ import dotenv from "dotenv"
 import mongoose from "mongoose"
 import http from "http"
 import { Server } from "socket.io"
+import User from "./models/user.model.js"
 
 dotenv.config()
 
@@ -32,12 +33,33 @@ const io = new Server(server, {
     }
 })
 
-io.on("connection",(socket) => {
-    console.log(socket.id);
-    socket.on("identity",(data) => {
-        console.log(data);
+io.on("connection", (socket) => {
+    socket.on("identity", async (userId) => {
+        socket.data.userId = userId
+        await User.findByIdAndUpdate(userId, {
+            socketId: socket.id,
+            isOnline: true
+        })
+    })
+
+    socket.on("update-location", async ({userId, latitude, longitude}) => {
+        await User.findByIdAndUpdate(userId, {
+            location:{
+                type: "Point",
+                coordinates: [longitude, latitude]
+            }
+        })
+    })
+
+    socket.on("disconnect", async () => {
+        if (!socket.data.userId) return
+        await User.findByIdAndUpdate(socket.data.userId, {
+                socketId: null,
+                isOnline: false
+            })
     })
 })
+
 
 server.listen(port, () => {
     console.log("server started");
