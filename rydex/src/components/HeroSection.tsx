@@ -1,12 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 "use client"
 
-import React from 'react'
-import { motion } from "motion/react"
-import {  Bus, Car, Motorbike, Truck } from 'lucide-react'
 import { useSelector } from 'react-redux'
-import { RootState } from '@/redux/store'
 import { useRouter } from 'next/navigation'
+import React, { useEffect } from 'react'
+import { RootState } from '@/redux/store'
+import { motion } from "motion/react"
+import { Bus, Car, Motorbike, Truck } from 'lucide-react'
 
 const HeroSection = ({onAuthRequired}:{onAuthRequired:()=>void}) => {
 
