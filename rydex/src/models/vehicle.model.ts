@@ -1,8 +1,9 @@
 import mongoose from "mongoose";
 
-export type vehicleType = "motor" | "car" | "van" | "4wd" | "lorry"
+export type vehicleType = "motor" | "car" | "van" | "suv" | "lorry"
 
 export interface IVehicle {
+    _id: Key | null | undefined;
     owner: mongoose.Types.ObjectId;
     type: vehicleType;
     vehicleModel: string;
@@ -27,7 +28,7 @@ const vehicleSchema = new mongoose.Schema<IVehicle>({
     },
     type: {
         type: String,
-        enum: ["motor", "car", "van", "4wd", "lorry"],
+        enum: ["motor", "car", "van", "suv", "lorry"],
         required: true
     },
     number: {

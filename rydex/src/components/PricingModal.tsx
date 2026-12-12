@@ -4,7 +4,7 @@
 'use client'
 
 import { IVehicle } from '@/models/vehicle.model'
-import React, { useEffect, useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { AnimatePresence, motion } from "motion/react"
 import { ImagePlus, Clock, Milestone } from 'lucide-react'
 import axios from 'axios'
@@ -26,7 +26,7 @@ const CURRENCIES = [
 ]
 
 const PricingModal = ({open, onClose, data}: PropsType) => {
-    const [image, setImage] = useState<File | null>(null)
+    const [image, setImage] = useState<File | null>()
     const [preview, setPreview] = useState<string | null>(null)
     const [currency, setCurrency] = useState("MYR") 
     const [baseFare, setBaseFare] = useState("")
@@ -36,15 +36,21 @@ const PricingModal = ({open, onClose, data}: PropsType) => {
     const [loading, setLoading] = useState(false)
 
     useEffect(() => {
-        if(data){
-            setPreview(data?.imageUrl || null)
-            setBaseFare(data?.baseFare?.toString() || "")
-            setPricePerKM(data?.pricePerKM?.toString() || "")
-            setWaitingCharge(data?.waitingCharge?.toString() || "")
+        if (open && data) {
+            setBaseFare(data.baseFare?.toString() ?? "")
+            setPricePerKM(data.pricePerKM?.toString() ?? "")
+            setWaitingCharge(data.waitingCharge?.toString() ?? "")
+            setPreview(data.imageUrl || null)
+            setCurrency(data.currency || "MYR")
         }
-    }, [data])
+    }, [open, data])
 
     const handleSubmit = async () => {
+        if (!data?._id) {
+            alert("No vehicle selected");
+            return;
+        }
+        
         setLoading(true)
         try {
             const formData = new FormData()
@@ -57,27 +63,26 @@ const PricingModal = ({open, onClose, data}: PropsType) => {
                 formData.append("image", image)
             }
             
-            const {data} = await axios.post("/api/partner/onboarding/pricing", formData)
-            console.log(data);
+            // 🚨 这里改为提交给指定车辆 ID 的接口
+            await axios.post(`/api/partner/vehicles/${data._id}/pricing`, formData)
             
             onClose() 
-            setLoading(false)
-            onClose()
+            
         } catch (error: any) {
             console.log(error.response?.data?.message ?? error)
+            alert(error.response?.data?.message ?? "Failed to save pricing")
+        } finally {
             setLoading(false)
-        } 
+        }
     }
 
     return (
         <AnimatePresence>
             {open && (
                 <motion.div className='fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 px-4 py-8 overflow-y-auto'
-                initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}}
-                >
+                initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}}>
                     <motion.div className='bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden my-auto'
-                    initial={{scale: 0.85}} animate={{scale: 1}}
-                    >
+                    initial={{scale: 0.85}} animate={{scale: 1}}>
                         <div className='p-6 border-b flex justify-between items-center'>
                             <h2 className='text-xl font-bold'>Price and Vehicle Image</h2>
                         </div>
@@ -106,24 +111,13 @@ const PricingModal = ({open, onClose, data}: PropsType) => {
                                     <select 
                                         value={currency}
                                         onChange={(e) => setCurrency(e.target.value)}
-                                        className='bg-transparent outline-none font-semibold text-gray-700 cursor-pointer border-r border-gray-200 pr-3 mr-3'
-                                    >
+                                        className='bg-transparent outline-none font-semibold text-gray-700 cursor-pointer border-r border-gray-200 pr-3 mr-3'>
                                         {CURRENCIES.map((c) => (
-                                            <option key={c.code} value={c.code}>
-                                                {c.code}
-                                            </option>
+                                            <option key={c.code} value={c.code}>{c.code}</option>
                                         ))}
                                     </select>
-                                    <span className='font-semibold text-gray-500 mr-2'>
-                                        {currentSymbol}
-                                    </span>
-                                    <input 
-                                        type="number" 
-                                        placeholder='0.00' 
-                                        value={baseFare}
-                                        onChange={(e) => setBaseFare(e.target.value)}
-                                        className='flex-1 bg-transparent outline-none text-sm w-full'
-                                    />
+                                    <span className='font-semibold text-gray-500 mr-2'>{currentSymbol}</span>
+                                    <input type="number" placeholder='0.00' value={baseFare} onChange={(e) => setBaseFare(e.target.value)} className='flex-1 bg-transparent outline-none text-sm w-full'/>
                                 </div>
                             </div>
 
@@ -131,41 +125,24 @@ const PricingModal = ({open, onClose, data}: PropsType) => {
                                 <p className='text-sm font-semibold mb-1'>Price Per KM</p>
                                 <div className='flex items-center border rounded-xl px-4 py-3 bg-white focus-within:border-black transition-colors'>
                                     <Milestone size={18} className='text-gray-400 mr-3'/>
-                                    <span className='font-semibold text-gray-500 mr-2'>
-                                        {currentSymbol}
-                                    </span>
-                                    <input 
-                                        type="number" 
-                                        placeholder='0.00' 
-                                        value={pricePerKM}
-                                        onChange={(e) => setPricePerKM(e.target.value)}
-                                        className='flex-1 bg-transparent outline-none text-sm w-full'
-                                    />
+                                    <span className='font-semibold text-gray-500 mr-2'>{currentSymbol}</span>
+                                    <input type="number" placeholder='0.00' value={pricePerKM} onChange={(e) => setPricePerKM(e.target.value)} className='flex-1 bg-transparent outline-none text-sm w-full'/>
                                 </div>
                             </div>
 
                             <div>
-                                <p className='text-sm font-semibold mb-1'>Waiting Charge</p>
+                                <p className='text-sm font-semibold mb-1'>Waiting Charge (per min)</p>
                                 <div className='flex items-center border rounded-xl px-4 py-3 bg-white focus-within:border-black transition-colors'>
                                     <Clock size={18} className='text-gray-400 mr-3'/>
-                                    <span className='font-semibold text-gray-500 mr-2'>
-                                        {currentSymbol}
-                                    </span>
-                                    <input 
-                                        type="number" 
-                                        placeholder='0.00' 
-                                        value={waitingCharge}
-                                        onChange={(e) => setWaitingCharge(e.target.value)}
-                                        className='flex-1 bg-transparent outline-none text-sm w-full'
-                                    />
+                                    <span className='font-semibold text-gray-500 mr-2'>{currentSymbol}</span>
+                                    <input type="number" placeholder='0.00' value={waitingCharge} onChange={(e) => setWaitingCharge(e.target.value)} className='flex-1 bg-transparent outline-none text-sm w-full'/>
                                 </div>
                             </div>
                         </div>
 
                         <div className='p-6 border-t flex gap-3 bg-gray-50'>
                             <button className='flex-1 border border-gray-300 rounded-xl py-3 text-sm font-semibold hover:bg-gray-100 transition' onClick={onClose} disabled={loading}>Cancel</button>
-                            <button onClick={handleSubmit} disabled={loading}
-                            className='flex-1 bg-black text-white rounded-xl py-3 text-sm font-semibold hover:bg-gray-800 transition'>
+                            <button onClick={handleSubmit} disabled={loading} className='flex-1 bg-black text-white rounded-xl py-3 text-sm font-semibold hover:bg-gray-800 transition'>
                                 {loading ? "Saving..." : "Save"}
                             </button>
                         </div>

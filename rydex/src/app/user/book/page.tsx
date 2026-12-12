@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react-hooks/rules-of-hooks */
 'use client'
 
@@ -23,7 +24,7 @@ const VEHICLES = [
   { id: "motor",   desc: "Quick & affordable",              Icon: Motorbike,     label: "Motor" },
   { id: "car",     desc: "Everyday rides",                  Icon: Car,           label: "Car" },
   { id: "van",     desc: "Small cargo",                     Icon: Van,           label: "Van" },
-  { id: "4wd",     desc: "Comfort rides",                   Icon: Car,           label: "4wd" },
+  { id: "suv",     desc: "Comfort rides",                   Icon: Car,           label: "SUV" },
   { id: "lorry",   desc: "Heavy transport",                 Icon: Truck,         label: "Lorry" },
 ]
 
@@ -214,7 +215,8 @@ const page = () => {
       pickuplon: String(pickUpLon),
       droplat: String(dropLat),
       droplon: String(dropLon),
-      eta: String(eta || "")
+      eta: String(eta || ""),
+      currency: currency
     }).toString();
     router.push(`/user/search?${query}`);
   }

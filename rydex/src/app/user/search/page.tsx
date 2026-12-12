@@ -1,16 +1,29 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react-hooks/rules-of-hooks */
 'use client'
 
-import React, { useState } from 'react'
-import { motion } from "motion/react"
-import { ArrowLeft, MapPin, Navigation } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from "motion/react"
+import { ArrowLeft, Car, MapPin, Motorbike, Navigation, RefreshCcw, Search, Truck, Van, Zap} from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import dynamic from 'next/dynamic' // 🚨 1. 引入 dynamic
+import dynamic from 'next/dynamic'
+import axios from 'axios'
+import { IVehicle } from '@/models/vehicle.model'
+import VehicleCard from '@/components/VehicleCard'
 
 const SearchMap = dynamic(() => import('@/components/SearchMap'), { 
     ssr: false,
     loading: () => <div className="w-full h-full bg-zinc-200 animate-pulse flex items-center justify-center text-zinc-400">Loading Map...</div>
 })
+
+const VEHICLE_META : any= {
+    motor :{ label: "Motor", Icon: Motorbike},
+    car :{ label: "Car", Icon: Car},
+    van: { label: "Van", Icon: Van},
+    suv: { label: "SUV", Icon: Car},
+    lorry: {label: "Lorry", Icon: Truck}
+
+}
 
 const page = () => {
     const router = useRouter()
@@ -19,12 +32,35 @@ const page = () => {
     const [pickUp, setPickUp] = useState(params.get("pickup") || "")
     const [drop, setDrop] = useState(params.get("drop") || "")
     const mobile = params.get("mobile")
-    
+    const currency = params.get("currency") || ""
     const pickUpLat = Number(params.get("pickuplat"))
     const pickUpLon = Number(params.get("pickuplon"))
     const dropLat = Number(params.get("droplat"))
     const dropLon = Number(params.get("droplon"))
-    const vehicle = params.get("vehicle")
+    const vehicle = params.get("vehicle") || ""
+    const [ vehicles, setVehicles] = useState<IVehicle[]>([])
+    const [loading, setLoading] = useState(false)
+
+    const meta = VEHICLE_META[vehicle]
+
+
+    const getNearByVehicles = async (latitude: number, longitude: number, vehicleType: string | null) => {
+        setLoading(true)
+        try {
+            const {data} = await axios.post("/api/vehicles/near-by",{
+                latitude, longitude, vehicleType
+            })
+            setVehicles(data);
+            setLoading(false)
+        } catch (error) {
+            console.log(error);
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        getNearByVehicles(pickUpLat, pickUpLon, vehicle)
+    }, [pickUpLat, pickUpLon, pickUp, vehicle])
 
     return (
         <div className='min-h-screen bg-zinc-100 text-zinc-900 overflow-x-hidden relative'>
@@ -87,6 +123,74 @@ const page = () => {
                             </div>
                         </div>
                     </motion.div>
+
+                    <motion.div initial={{opacity: 0}} animate={{opacity: 1}} transition={{delay: 0.2}}
+                    className='flex items-center justify-between mb-4'
+                    >
+                        <div>
+                            <h2 className='text-zinc-900 text-lg font-black tracking-tight'>
+                                {loading? "Finding Vehicle" : vehicles.length>0 ? "Available" : "No near-by vehicle"}
+                            </h2>
+                            {
+                                meta && <div className='text-zinc-400 text-xs mt-0.5'>
+                                    {meta.label} near your pickup.
+                                </div>
+                            }
+                        </div>
+                        <AnimatePresence mode='wait'>
+                            {loading ? 
+                            (
+                                <motion.div key="searching"
+                                initial={{scale: 0.85, opacity: 0}} animate={{scale: 1, opacity: 1}} exit={{scale: 0.85, opacity: 0}}
+                                className='flex items-center gap-2 bg-zinc-100 border-zinc-200 px-3 py-1.5 rounded-full'
+                                >
+                                    <div className='w-3.5 h-3.5 rounded-full border-2 border-zinc-300 border-t-zinc-700 animate-spin'/>
+                                    <span className='text-zinc-500 text-xs font-semibold'>Searching ... </span>
+                                </motion.div>
+                            ) : 
+                            vehicles.length > 0 ? (
+                                <motion.div key="live"
+                                initial={{scale: 0.85, opacity: 0}} animate={{scale: 1, opacity: 1}} exit={{scale: 0.85, opacity: 0}}
+                                className='flex items-center gap-2 bg-emerald-50 border-emerald-200 px-3 py-1.5 rounded-full'
+                                >
+                                    <Zap size={11} className='text-emerald-600 fill-emerald-600'/>
+                                    <span className='text-emerald-700 text-xs font-bold'>Live</span>
+                                </motion.div>
+                            ) : null
+                            }
+                        </AnimatePresence>
+                        
+                    </motion.div>
+                    <AnimatePresence>
+                        {!loading && vehicles.length == 0 && (
+                            <motion.div initial={{y: 12, opacity: 0}} animate={{y: 0, opacity: 1}} exit={{opacity: 0}}
+                            className='flex flex-col items-center justify-center py-14 text-center'
+                            >
+                                <div className='w-20 h-20 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center mb-4'>
+                                    <Search size={26} className='text-zinc-400'/>
+                                </div>
+                                <p className='text-zinc-900 font-bold text-base mb-1'>Vehicles Not Found</p>
+                                <p className='text-zinc-400 text-sm max-w-xs leading-relaxed'>
+                                    {meta.label || "Vehicle"} driver are available near your pickup right now.
+                                </p>
+                                <motion.button whileTap={{scale: 0.95}} onClick={() => getNearByVehicles(pickUpLat, pickUpLon, vehicle)}
+                                className='mt-5 flex items-center gap-2 bg-zinc-900 text-white text-sm font-semibold px-6 py-2.5 rounded-xl 
+                                hover:bg-zinc-800 transition-colors'>
+                                    <RefreshCcw size={14}/> Retry Search.
+                                </motion.button>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                    <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'>
+                        {vehicles.map((v, i) => (
+                            <motion.div key={i}
+                            initial={{y: 24, opacity: 0}} animate={{y: 0, opacity: 1}} transition={{delay: i * 0.06, duration: 0.38, ease: [0.22, 1, 0.36, 1]}}
+                            >
+                                <VehicleCard vehicle={v} distance={kM} currency={currency}/>
+                            </motion.div>
+                        ))}
+
+                    </div>
                 </div>
             </motion.div>
         </div>

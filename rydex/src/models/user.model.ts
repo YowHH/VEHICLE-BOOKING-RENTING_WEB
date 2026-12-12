@@ -1,7 +1,7 @@
-
 import mongoose, { Document } from "mongoose";
 
 type VideoKycStatus = "not_required" | "pending" | "in_progress" | "approved" | "rejected" ;
+
 export interface IUser extends Document{
     name: string,
     email: string,
@@ -15,14 +15,15 @@ export interface IUser extends Document{
     partnerStatus: "pending" | "approved" | "rejected" ,
     rejectionReason?: string;
     videoKycStatus: VideoKycStatus,
-    videoKycRoomId: string,
-    videoKycRejectionReason: string,
+    videoKycRoomId?: string, // 🚨 加了问号
+    videoKycRejectionReason?: string, // 🚨 加了问号
     socketId: string | null,
     location?:{
         type: "Point",
         coordinates: [number, number]
     },
     isOnline: boolean,
+    lastActiveAt?: Date, // 🚨 新增：最后活跃时间
     createdAt: Date,
     updatedAt: Date
 }
@@ -93,17 +94,22 @@ const userSchema = new mongoose.Schema<IUser>({
             enum: ["Point"]
         },
         coordinates: [Number]
-        
     },
     isOnline: {
         type: Boolean,
         default: false,
         index: true
+    },
+    // 🚨 新增：最后活跃时间，并建立索引加快查询速度
+    lastActiveAt: {
+        type: Date,
+        default: Date.now,
+        index: true 
     }
 }, {timestamps: true})
 
 userSchema.index({location: "2dsphere"})
 
-const User = mongoose.models.User || mongoose.model("User", userSchema)
+const User = mongoose.models.User || mongoose.model<IUser>("User", userSchema)
 
 export default User

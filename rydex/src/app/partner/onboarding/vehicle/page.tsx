@@ -1,23 +1,28 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react-hooks/rules-of-hooks */
 "use client"
 
 import React, { useEffect, useState } from 'react'
 import { motion } from "motion/react"
 import { ArrowLeft, Car, CircleDashed, Motorbike, Truck, Van } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import axios from 'axios'
 
 const VEHICLES = [
   { id: "motor",   desc: "2-wheeler",          icon: Motorbike,    label: "Motor" },
   { id: "car",     desc: "4-wheeler ride",     icon: Car, label: "Car" },
   { id: "van",     desc: "Small goods / MPV",  icon: Van, label: "Van" },
-  { id: "4wd",     desc: "Pickup / off-road",  icon: Car, label: "4wd" },
+  { id: "suv",     desc: "Pickup / off-road",  icon: Car, label: "SUV" },
   { id: "lorry",   desc: "Heavy transport",    icon: Truck, label: "Lorry" },
 ]
 
 const page = () => {
  
   const router = useRouter()
+  const params = useSearchParams()
+  
+  const isAddNew = params.get("addNew") === "true"
+
   const [vehicleType, setVehicleType] = useState("")
   const [vehicleNumber, setVehicleNumber] = useState("")
   const [vehicleModel, setVehicleModel] = useState("")
@@ -26,7 +31,6 @@ const page = () => {
 
   const handleVehicle = async () => {
     setError("")
-    // 简单的前端校验
     if(!vehicleType || !vehicleNumber || !vehicleModel) {
         setError("Please fill in all vehicle details")
         return
@@ -34,14 +38,24 @@ const page = () => {
 
     try {
       setLoading(true)
-      await axios.post("/api/partner/onboarding/vehicle", {
-        type: vehicleType, 
-        number: vehicleNumber, 
-        vehicleModel
-      })
-      setLoading(false)
       
-      router.push("/partner/onboarding/documents")
+      if (isAddNew) {
+        await axios.post("/api/partner/vehicles", {
+          type: vehicleType, 
+          number: vehicleNumber, 
+          vehicleModel
+        })
+        router.push("/partner/vehicles")
+      } else {
+        await axios.post("/api/partner/onboarding/vehicle", {
+          type: vehicleType, 
+          number: vehicleNumber, 
+          vehicleModel
+        })
+        router.push("/partner/onboarding/documents")
+      }
+      
+      setLoading(false)
       router.refresh() 
       
     } catch (error:any) {
@@ -51,6 +65,8 @@ const page = () => {
   }
 
   useEffect(() => {
+    if (isAddNew) return;
+
     const handleGetVehicle = async () => {
       try {
         const {data} = await axios.get("/api/partner/onboarding/vehicle")
@@ -62,7 +78,7 @@ const page = () => {
       }
     }
     handleGetVehicle()
-  },[])
+  },[isAddNew])
 
   return (
     <div className='min-h-screen bg-white flex items-center justify-center px-4'>
@@ -74,13 +90,13 @@ const page = () => {
               <ArrowLeft size={18}/>
             </button>
             <p className='text-xs text-gray-500 font-medium'>
-              Step 1 of 3
+              {isAddNew ? "Fleet Management" : "Step 1 of 3"}
             </p>
             <h1 className='text-2xl font-bold mt-1'>
-              Vehicle Details
+              {isAddNew ? "Add New Vehicle" : "Vehicle Details"}
             </h1>
             <p className='text-sm text-gray-500 mt-2'>
-              Add your vehicle information
+              {isAddNew ? "Register a new vehicle to your fleet" : "Add your vehicle information"}
             </p>
           </div>
           <div className='mt-8 space-y-6'>
@@ -130,7 +146,7 @@ const page = () => {
           className='mt-8 w-full h-14 rounded-2xl bg-black text-white font-semibold flex items-center justify-center gap-2 
           disabled:opacity-40 transition' onClick={handleVehicle}
           >
-            {loading ? <CircleDashed className='text-white animate-spin'/> :"Continue"}
+            {loading ? <CircleDashed className='text-white animate-spin'/> : (isAddNew ? "Add Vehicle" : "Continue")}
           </motion.button>
         </motion.div>
     </div>

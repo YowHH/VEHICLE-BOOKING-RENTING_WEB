@@ -180,10 +180,22 @@ const PartnerDashboard = () => {
                     activeStep == 8 && vehicleData?.status === "approved" && (
                         <motion.div initial={{opacity: 0, y: 30}} animate={{opacity: 1, y: 0}}
                         className='text-white bg-black rounded-3xl p-10 shadow-2xl'>
-                            <h2 className='text-2xl font-bold'><Rocket/> You&apos;re Live </h2>
-                            <button className='mt-6 bg-white text-black px-6 py-3 rounded-xl font-semibold flex items-center gap-2'>
-                                Go to Booking <ArrowRight size={16}/>
-                            </button>
+                            <h2 className='text-2xl font-bold flex items-center gap-3'>
+                                <Rocket/> You&apos;re Live 
+                            </h2>
+                            
+                            <div className='flex flex-wrap items-center gap-4 mt-6'>
+                                <button 
+                                    onClick={() => router.push("/user/book")}
+                                    className='bg-white text-black px-6 py-3 rounded-xl font-semibold flex items-center gap-2 hover:bg-gray-100 transition'>
+                                    Go to Booking <ArrowRight size={16}/>
+                                </button>
+                                <button 
+                                    onClick={() => router.push("/partner/vehicles")}
+                                    className='bg-zinc-800 text-white border border-zinc-700 px-6 py-3 rounded-xl font-semibold flex items-center gap-2 hover:bg-zinc-700 transition'>
+                                    Manage Fleet <ArrowRight size={16}/>
+                                </button>
+                            </div>
                         </motion.div>
                     )
                 }
